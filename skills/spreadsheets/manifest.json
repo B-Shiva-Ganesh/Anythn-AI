@@ -1,0 +1,7 @@
+{
+  "name": "spreadsheets",
+  "title": "Spreadsheet Analyst",
+  "description": "Inspect spreadsheet or CSV structure, analyze values, and create a formatted workbook.",
+  "triggers": ["spreadsheet", "excel", "xlsx", "csv analysis", "analyze this data", "pivot table"],
+  "tools": ["read_document", "generate_spreadsheet"]
+}

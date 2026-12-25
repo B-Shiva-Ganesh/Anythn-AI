@@ -1,0 +1,7 @@
+{
+  "name": "screen-problem",
+  "title": "Screen Problem Solver",
+  "description": "Read a visible question with OCR, identify its language and environment, solve it, and verify the answer when possible.",
+  "triggers": ["screen", "screenshot", "visible problem", "screen question", "compiler error on screen", "analyze my screen"],
+  "tools": ["screen_capture", "screen_ocr", "browser_screenshot", "browser_get_dom", "execute_sandbox_code"]
+}

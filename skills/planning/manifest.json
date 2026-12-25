@@ -1,0 +1,7 @@
+{
+  "name": "planning",
+  "title": "Task Planner",
+  "description": "Break a multi-step objective into checkpoints, select skills/tools, recover from failures, and verify completion.",
+  "triggers": ["plan", "multi step", "workflow", "complete this project", "organize a process", "step by step task"],
+  "tools": ["web_search", "scrape_url", "research_topic", "browser_navigate", "browser_click", "browser_fill", "browser_screenshot", "browser_get_dom", "browser_scroll", "screen_capture", "screen_ocr", "desktop_click", "desktop_type", "desktop_hotkey", "get_active_window", "read_document", "create_document", "generate_spreadsheet", "generate_presentation", "generate_report", "execute_sandbox_code", "store_fact", "list_memory"]
+}

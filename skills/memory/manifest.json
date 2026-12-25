@@ -1,0 +1,7 @@
+{
+  "name": "memory",
+  "title": "Memory Curator",
+  "description": "Inspect, save, or remove useful long-term preferences and project facts at the user's direction.",
+  "triggers": ["remember this", "save to memory", "what do you remember", "forget this", "my preference", "my project"],
+  "tools": ["store_fact", "list_memory"]
+}

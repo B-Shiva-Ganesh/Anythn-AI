@@ -1,0 +1,7 @@
+{
+  "name": "certification",
+  "title": "Free Certification Research and Completion",
+  "description": "Research free courses and credentials across provider sites, verify official evidence, form a staged study plan, and guide user-approved enrollment and certificate collection.",
+  "triggers": ["free online certification", "free online certifications", "free certificate course", "obtain me a certificate", "get a certification", "certification course", "find a free course", "free course", "online course", "certificate", "certification", "earn a certificate", "free AI course", "free machine learning course", "free IT certification", "free cybersecurity course", "free networking course", "free cloud course"],
+  "tools": ["learning_discover_courses", "learning_list_courses", "learning_update_progress", "research_topic", "web_search", "scrape_url", "browser_navigate", "browser_get_dom", "browser_click", "browser_fill", "browser_screenshot", "read_document", "create_document", "store_fact"]
+}

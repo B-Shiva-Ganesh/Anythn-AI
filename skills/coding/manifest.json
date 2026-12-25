@@ -1,0 +1,7 @@
+{
+  "name": "coding",
+  "title": "Coding and Debugging",
+  "description": "Inspect code, diagnose errors, implement focused changes, and use the isolated code sandbox when appropriate.",
+  "triggers": ["write code", "debug", "bug", "fix the error", "compile error", "runtime error", "refactor", "implement", "programming", "code review", "syntax error"],
+  "tools": ["read_document", "create_document", "execute_sandbox_code"]
+}

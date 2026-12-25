@@ -1,0 +1,7 @@
+{
+  "name": "accounts",
+  "title": "Authorized Website Account Assistant",
+  "description": "Use an authenticated browser profile or task-only user credentials to complete approved website workflows with approval checkpoints.",
+  "triggers": ["sign in", "sign into a website", "signing into", "log in", "log into", "login", "login credentials", "use my credentials", "website account", "account dashboard", "my online account", "register for an account"],
+  "tools": ["browser_navigate", "browser_get_dom", "browser_click", "browser_fill", "browser_screenshot", "browser_scroll"]
+}

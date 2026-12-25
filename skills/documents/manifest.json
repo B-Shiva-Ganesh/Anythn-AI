@@ -1,0 +1,7 @@
+{
+  "name": "documents",
+  "title": "Document Analyst and Writer",
+  "description": "Read and summarize documents or create a clearly structured report or document.",
+  "triggers": ["document", "pdf", "word document", "summarize this file", "write a report", "create a report", "docx"],
+  "tools": ["read_document", "create_document", "generate_report"]
+}

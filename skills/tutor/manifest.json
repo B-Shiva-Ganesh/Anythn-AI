@@ -1,0 +1,7 @@
+{
+  "name": "tutor",
+  "title": "Learning Tutor",
+  "description": "Teach concepts step by step, give hints, check understanding, and track learning when asked.",
+  "triggers": ["teach me", "explain this", "tutor me", "quiz me", "help me study", "practice problem", "learn about"],
+  "tools": ["research_topic", "read_document", "execute_sandbox_code", "store_fact", "list_memory"]
+}

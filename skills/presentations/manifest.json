@@ -1,0 +1,7 @@
+{
+  "name": "presentations",
+  "title": "Presentation Builder",
+  "description": "Turn a topic or source material into a concise slide narrative and generated presentation.",
+  "triggers": ["presentation", "slide deck", "powerpoint", "pptx", "create slides", "make a deck"],
+  "tools": ["read_document", "generate_presentation", "generate_report"]
+}

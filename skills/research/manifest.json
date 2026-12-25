@@ -1,0 +1,7 @@
+{
+  "name": "research",
+  "title": "Research and Fact Check",
+  "description": "Research current questions, compare sources, and produce cited findings.",
+  "triggers": ["research", "fact check", "find sources", "compare options", "latest information", "search the web", "verify this claim"],
+  "tools": ["web_search", "scrape_url", "research_topic"]
+}

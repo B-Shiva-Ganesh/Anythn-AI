@@ -1,0 +1,7 @@
+{
+  "name": "browser",
+  "title": "Browser Workflow",
+  "description": "Navigate websites, inspect page structure, and complete authorized browser tasks with verification.",
+  "triggers": ["browse", "open website", "navigate to", "website", "web page", "fill out a form", "click the button", "browser"],
+  "tools": ["browser_navigate", "browser_click", "browser_fill", "browser_screenshot", "browser_get_dom", "browser_scroll"]
+}

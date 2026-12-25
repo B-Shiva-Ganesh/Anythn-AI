@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anytihn AI - Skill-Powered Local Assistant</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Top Header -->
+    <header class="top-nav">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">
+          <h1>Anytihn AI</h1>
+          <span class="subtext">Local-first · Skill-powered assistant</span>
+        </div>
+      </div>
+      <div class="header-status">
+        <button id="emergencyStopBtn" class="btn-sm" style="background:#7f1d1d;color:white">Emergency Stop</button>
+        <div class="status-badge" id="llmStatusBadge">
+          <span class="indicator-dot"></span>
+          <span id="llmStatusText">Engine: Checking...</span>
+        </div>
+        <div class="model-selector-wrapper">
+          <label for="modelSelect">Active Model:</label>
+          <select id="modelSelect"></select>
+        </div>
+        <div class="metrics-pill">
+          <span>CPU: <strong id="cpuVal">--%</strong></span>
+          <span>RAM: <strong id="ramVal">-- GB</strong></span>
+        </div>
+      </div>
+    </header>
+    <section id="approvalPanel" class="card hidden" style="margin:12px; border:1px solid #f59e0b">
+      <h3>Action approval required</h3><div id="approvalItems"></div>
+    </section>
+
+    <!-- Main Container -->
+    <div class="main-body">
+      <!-- Left Sidebar Nav -->
+      <aside class="sidebar">
+        <nav class="nav-menu">
+          <button class="nav-item active" data-tab="chatTab">
+            <span class="icon">💬</span> Chat & Intelligence
+          </button>
+          <button class="nav-item" data-tab="skillsTab">
+            <span class="icon">🧰</span> Skills Library
+          </button>
+          <button class="nav-item" data-tab="learningTab">
+            <span class="icon">🎓</span> Learning & Certificates
+          </button>
+          <button class="nav-item" data-tab="browserTab">
+            <span class="icon">🌐</span> Browser Automation
+          </button>
+          <button class="nav-item" data-tab="desktopTab">
+            <span class="icon">🖥️</span> Desktop & Screen OCR
+          </button>
+          <button class="nav-item" data-tab="docsTab">
+            <span class="icon">📄</span> Document Studio
+          </button>
+          <button class="nav-item" data-tab="sandboxTab">
+            <span class="icon">💻</span> Code Sandbox
+          </button>
+          <button class="nav-item" data-tab="memoryTab">
+            <span class="icon">🧠</span> Long-Term Memory
+          </button>
+          <button class="nav-item" data-tab="auditTab">
+            <span class="icon">🛡️</span> Security & Audit Logs
+          </button>
+        </nav>
+
+        <div class="session-manager">
+          <div class="session-header">
+            <span>Sessions</span>
+            <button id="newSessionBtn" class="btn-sm" title="New Session">+ New</button>
+          </div>
+          <div class="session-list" id="sessionList"></div>
+        </div>
+      </aside>
+
+      <!-- Center Dynamic Content -->
+      <main class="content-pane">
+        <!-- TAB 1: Chat View -->
+        <section id="chatTab" class="tab-pane active">
+          <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+              <div class="message system-intro">
+                <div class="avatar">⚡</div>
+                <div class="bubble">
+                  <h3>Welcome to Anytihn AI</h3>
+                  <p>I am your local-first assistant. I can activate focused skills for research, coding, browser and desktop work, documents, data, learning, planning, and memory.</p>
+                  <ul>
+                    <li>🔍 <strong>Live Internet Research</strong> (DuckDuckGo search and direct webpage scraping)</li>
+                    <li>🧭 <strong>Real Browser Automation</strong> (click buttons, follow links, type into forms, take screenshots)</li>
+                    <li>🖥️ <strong>Desktop Control & Screen OCR</strong> (capture desktop, extract visible text coordinates, mouse click, type text)</li>
+                    <li>📄 <strong>Document Processing</strong> (PDF, Word, Excel, CSV, code creation & analysis)</li>
+                    <li>🧠 <strong>Persistent Long-Term Memory</strong> (SQLite database remembering context across restarts)</li>
+                  </ul>
+                  <p class="hint">Skills activate from your request. Type a command such as <code>/research</code> or <code>/coding</code> to choose one directly.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Agent Activity Card -->
+            <div id="activityIndicator" class="activity-card hidden">
+              <div class="spinner"></div>
+              <div class="activity-details">
+                <strong id="activityTitle">Anytihn AI is executing...</strong>
+                <span id="activitySubtext">Evaluating task & running tools</span>
+              </div>
+            </div>
+
+            <!-- Input Bar -->
+            <div class="chat-input-wrapper">
+              <textarea id="chatInput" placeholder="Give Anytihn AI any command or mission... (e.g. 'Search the internet for the latest Linux kernel news and summarize it', 'Open browser and click on newest')"></textarea>
+              <div class="input-controls">
+                <button id="attachBtn" class="btn-icon" title="Upload Document">📎</button>
+                <input type="file" id="fileInputHidden" style="display:none;">
+                <button id="snapScreenBtn" class="btn-icon" title="Inspect Desktop Screen">📸</button>
+                <button id="sendBtn" class="btn-primary">Execute</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Skill catalog -->
+        <section id="skillsTab" class="tab-pane">
+          <div class="panel-header">
+            <h2>Skills Library</h2>
+            <p>Focused workflows JARVIS can activate automatically or by slash command. Each skill uses the installed local tools.</p>
+          </div>
+          <div class="skills-toolbar">
+            <input id="skillSearch" type="search" placeholder="Find a skill or capability">
+            <button id="reloadSkillsBtn" class="btn-secondary">Refresh</button>
+          </div>
+          <p id="skillsStatus" class="hint">Loading installed skills…</p>
+          <div id="skillsGrid" class="skills-grid"></div>
+          <p class="skills-note">Add or edit skills in the project’s <code>skills/&lt;name&gt;/SKILL.md</code> folder. Each skill must include a manifest listing its triggers and preferred tools.</p>
+        </section>
+
+        <!-- Learning and certification manager -->
+        <section id="learningTab" class="tab-pane">
+          <div class="panel-header">
+            <h2>Learning & Certification Manager</h2>
+            <p>Discover official course pages, study locally from lesson sources, track progress, and organize credentials you actually earn.</p>
+          </div>
+          <div id="learningStatus" class="hint">Loading local learning tracker…</div>
+          <div class="learning-stats" id="learningStats"></div>
+
+          <div class="card learning-card">
+            <h3>Find courses on approved provider sites</h3>
+            <div class="learning-toolbar">
+              <input id="learningQuery" type="search" placeholder="e.g. free beginner cybersecurity course">
+              <select id="learningProvider"><option>All websites (issuer to verify)</option><option>Known providers (official domains)</option></select>
+              <button id="discoverCoursesBtn" class="btn-primary">Search official sites</button>
+              <button id="openLearningBrowserBtn" class="btn-secondary">Open Learning Browser</button>
+            </div>
+            <p class="learning-note">Search opens the local visible browser. Only results on the selected providers’ official domains are kept. Cost labels remain unverified unless the official page provides clear evidence.</p>
+            <div id="courseDiscoveryResults" class="learning-results"></div>
+          </div>
+
+          <div class="card learning-card">
+            <h3>Build the plan after reviewing course pages</h3>
+            <p>Choose the candidates you want compared. JARVIS uses the local model to form a staged plan; unknown issuer and fee details stay marked unknown until checked.</p>
+            <label>Learning goal<input id="learningPlanGoal" type="text" placeholder="e.g. earn a genuinely free beginner AI credential"></label>
+            <div id="learningPlanCourseList" class="learning-plan-courses">Search and track course pages first, then select them here.</div>
+            <button id="buildLearningPlanBtn" class="btn-primary">Build local learning plan</button>
+            <div id="learningPlanOutput" class="learning-output">The plan will start with source and cost verification, then compare choices before any account or enrollment approval.</div>
+          </div>
+
+          <div class="card learning-card">
+            <div class="learning-section-head">
+              <div><h3>My courses and certifications</h3><p>Completion is self-reported. JARVIS never completes or submits a certification assessment.</p></div>
+              <div class="learning-filters">
+                <select id="learningCategoryFilter"><option value="">All categories</option></select>
+                <select id="learningStatusFilter"><option value="">All statuses</option><option value="planned">Planned</option><option value="in_progress">In progress</option><option value="on_hold">On hold</option><option value="completed">Completed</option></select>
+                <button id="refreshLearningBtn" class="btn-sm">Refresh</button>
+              </div>
+            </div>
+            <div class="learning-table-wrap">
+              <table class="data-table learning-table">
+                <thead><tr><th>Course</th><th>Provider</th><th>Category</th><th>Difficulty / time</th><th>Free status</th><th>Progress</th><th>Assessment</th><th>Certificate</th><th>Actions</th></tr></thead>
+                <tbody id="learningCoursesBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid-two-col learning-tools-grid">
+            <div class="card">
+              <h3>Study from a lesson or question</h3>
+              <div class="learning-form-grid">
+                <label>Course<select id="studyCourseSelect"><option value="">Not linked to a tracked course</option></select></label>
+                <label>Source<select id="studySourceKind"><option value="pasted">Pasted lesson text</option><option value="browser">Current Learning Browser page</option><option value="screen">Visible desktop screen (OCR)</option></select></label>
+                <label>Study action<select id="studyAction"><option value="explain">Explain simply</option><option value="summarize">Summarize lesson</option><option value="key_concepts">Key concepts</option><option value="revision_notes">Revision notes</option><option value="flashcards">Create flashcards</option><option value="practice_questions">Generate practice questions</option><option value="analyze_question">Analyze displayed question</option><option value="evaluate_answer">Evaluate my practice answer</option></select></label>
+                <label>Assessment type<select id="studyAssessmentMode"><option value="practice">Practice / self-assessment</option><option value="graded">Graded / certification exam (tutoring only)</option></select></label>
+                <label class="learning-wide">Lesson, question, or course text<textarea id="studySourceText" placeholder="Paste lesson content or a practice question here. For browser/screen sources, this can be left blank."></textarea></label>
+                <label class="learning-wide">My question or practice answer<textarea id="studyQuestion" placeholder="Optional: add what you are unsure about or your own practice answer."></textarea></label>
+                <label class="learning-check learning-wide"><input type="checkbox" id="saveStudyRecord"> Save this study result and source reference to local history</label>
+              </div>
+              <button id="runStudyBtn" class="btn-primary">Study with local JARVIS</button>
+              <div id="studyOutput" class="learning-output">Your tutor response will appear here. The local model is used; no cloud AI is called.</div>
+            </div>
+
+            <div class="card">
+              <h3>Sign in with your approval</h3>
+              <p>Open the visible browser, navigate to the official provider, then enter credentials here. JARVIS only fills one unambiguous login form; it never submits it. You handle the sign-in button, MFA, CAPTCHA, and identity checks.</p>
+              <div class="login-target-row"><span>Current page:</span><code id="learningLoginTarget">Open the Learning Browser and inspect the page</code><button id="refreshLoginTargetBtn" class="btn-sm">Refresh</button></div>
+              <label>Username or email<input id="learningUsername" type="text" autocomplete="off" spellcheck="false"></label>
+              <label>Password<input id="learningPassword" type="password" autocomplete="new-password"></label>
+              <button id="fillLearningCredentialsBtn" class="btn-secondary">Approve & fill login fields</button>
+              <p class="learning-note">Credentials are sent only to this local app, used in memory for this request, excluded from logs and model prompts, and not saved. The form is not submitted.</p>
+              <hr>
+              <h3>Collect a certificate</h3>
+              <label>Completed course<select id="certificateCourseSelect"><option value="">Select a completed course</option></select></label>
+              <label>Exact download link label<input id="certificateLinkText" type="text" placeholder="e.g. Download certificate"></label>
+              <button id="downloadLearningCertificateBtn" class="btn-secondary">Approve & download certificate</button>
+              <label>Or organize a certificate you downloaded yourself<input id="certificateImportFile" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"></label>
+              <button id="importLearningCertificateBtn" class="btn-secondary">Save selected certificate locally</button>
+              <p class="learning-note">Downloads are accepted only from that course provider’s page after you confirm completion. Files are verified locally and saved under <code>%USERPROFILE%\JARVIS\Certifications</code>.</p>
+            </div>
+          </div>
+
+          <div class="card learning-card">
+            <h3>Recent study history</h3>
+            <div id="learningRecords" class="learning-records">No saved study records.</div>
+          </div>
+        </section>
+
+        <!-- TAB 2: Browser Automation -->
+        <section id="browserTab" class="tab-pane">
+          <div class="panel-header">
+            <h2>Browser Automation Subsystem</h2>
+            <p>Operate a local browser profile with DOM inspection. Clear saved sign-in sessions here whenever you want to revoke access.</p>
+          </div>
+          <div class="browser-controls-bar">
+            <input type="text" id="browserUrlInput" placeholder="https://example.com" value="https://news.ycombinator.com">
+            <button id="browserNavBtn" class="btn-primary">Navigate</button>
+            <button id="browserVisibleBtn" class="btn-secondary">Open Visible Browser</button>
+            <button id="browserShotBtn" class="btn-secondary">Take Screenshot</button>
+            <button id="browserDomBtn" class="btn-secondary">Inspect DOM</button>
+            <button id="browserClearSessionBtn" class="btn-secondary">Clear Saved Sessions</button>
+          </div>
+
+          <div class="grid-two-col">
+            <div class="card">
+              <h3>Live Browser View</h3>
+              <div class="image-viewer">
+                <img id="browserShotImg" src="" alt="Browser screenshot will appear here">
+              </div>
+            </div>
+            <div class="card">
+              <h3>Interactive Elements & DOM Summary</h3>
+              <pre id="browserDomPre" class="code-box">Navigate to a page and click 'Inspect DOM' to view actionable elements.</pre>
+              <div class="action-inputs">
+                <input type="text" id="browserClickTarget" placeholder="Selector or link text to click (e.g. 'Submit' or '#login')">
+                <button id="browserClickBtn" class="btn-sm">Click Element</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Desktop Automation & Screen OCR -->
+        <section id="desktopTab" class="tab-pane">
+          <div class="panel-header">
+            <h2>Desktop Control & Screen OCR</h2>
+            <p>Capture screenshots, extract visible text with coordinates, and interact with desktop applications.</p>
+          </div>
+          <div class="desktop-controls-bar">
+            <button id="desktopSnapBtn" class="btn-primary">Capture Desktop</button>
+            <button id="desktopOcrBtn" class="btn-secondary">Run Screen OCR</button>
+          </div>
+
+          <div class="grid-two-col">
+            <div class="card">
+              <h3>Desktop Screen Preview</h3>
+              <div class="image-viewer">
+                <img id="desktopShotImg" src="" alt="Desktop screenshot will appear here">
+              </div>
+            </div>
+            <div class="card">
+              <h3>OCR Recognized UI Elements</h3>
+              <div class="ocr-result-container" id="ocrElementsList">
+                <p class="empty-hint">Click 'Run Screen OCR' to extract visible on-screen text and bounding boxes.</p>
+              </div>
+              <div class="desktop-action-group">
+                <h4>Manual Desktop Control</h4>
+                <div class="inline-inputs">
+                  <input type="number" id="coordX" placeholder="X coordinate" style="width: 110px;">
+                  <input type="number" id="coordY" placeholder="Y coordinate" style="width: 110px;">
+                  <button id="clickCoordBtn" class="btn-sm">Click (X, Y)</button>
+                </div>
+                <div class="inline-inputs" style="margin-top: 8px;">
+                  <input type="text" id="typeTextInput" placeholder="Text to type into active app">
+                  <button id="typeTextBtn" class="btn-sm">Type Text</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: Document Studio -->
+        <section id="docsTab" class="tab-pane">
+          <div class="panel-header">
+            <h2>Document Studio & Ingestion</h2>
+            <p>Upload and analyze PDF, Word (.docx), Excel (.xlsx), CSV, and text documents.</p>
+          </div>
+          <div class="upload-dropzone" id="dropZone">
+            <div class="upload-icon">📁</div>
+            <p>Drag and drop documents here or <span class="highlight">browse</span></p>
+            <span class="supported-formats">Supported: PDF, DOCX, XLSX, CSV, PPTX, TXT, MD, PY</span>
+            <input type="file" id="docUploadInput" style="display:none;">
+          </div>
+          <div class="card doc-viewer-card" style="margin-top: 16px;">
+            <h3>Extracted Document Content</h3>
+            <div id="docMetaBadge" class="doc-badge hidden"></div>
+            <pre id="docContentPre" class="code-box">Upload a document to extract its contents.</pre>
+          </div>
+        </section>
+
+        <!-- TAB 5: Long-Term Memory -->
+        <section id="memoryTab" class="tab-pane">
+          <div class="panel-header">
+            <h2>Persistent Knowledge & Memory</h2>
+            <p>Knowledge, user facts, and task preferences saved in SQLite across sessions.</p>
+          </div>
+          <div class="add-memory-card card">
+            <h3>Store New Fact</h3>
+            <div class="memory-form">
+              <input type="text" id="memCategory" placeholder="Category (e.g. preferences, project, user)">
+              <input type="text" id="memKey" placeholder="Key (e.g. coding_style, favorite_os)">
+              <input type="text" id="memVal" placeholder="Value description">
+              <button id="saveMemBtn" class="btn-primary">Save Memory</button>
+            </div>
+          </div>
+          <div class="card" style="margin-top: 16px;">
+            <h3>Stored Memories</h3>
+            <table class="data-table" id="memoryTable">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Key</th>
+                  <th>Value</th>
+                  <th>Updated</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="memoryTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 6: Security & Audit Logs -->
+        <section id="auditTab" class="tab-pane">
+          <div class="panel-header">
+            <h2>Security & Tool Audit Logs</h2>
+            <p>Immutable record of all autonomous tool executions, browser operations, and safety assessments.</p>
+          </div>
+          <div class="card">
+            <div class="audit-header">
+              <h3>Action Execution History</h3>
+              <button id="refreshLogsBtn" class="btn-sm">Refresh Logs</button>
+            </div>
+            <table class="data-table" id="auditTable">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Action Type</th>
+                  <th>Tool</th>
+                  <th>Status</th>
+                  <th>Duration</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="auditTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

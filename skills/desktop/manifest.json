@@ -1,0 +1,7 @@
+{
+  "name": "desktop",
+  "title": "Desktop and Screen Operator",
+  "description": "Operate visible Windows applications with screenshots, OCR, mouse, keyboard, and verification while pausing for sensitive changes.",
+  "triggers": ["desktop", "control my computer", "control the desktop", "click on my screen", "open an app", "visible on my screen", "switch windows", "use the mouse", "operate this application"],
+  "tools": ["screen_capture", "screen_ocr", "desktop_click", "desktop_type", "desktop_hotkey", "get_active_window"]
+}
