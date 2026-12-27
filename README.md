@@ -1,145 +1,374 @@
-# ⚡ Anytihn AI - All-in-One Autonomous AI Agent
+# ⚡ Anythn AI — All-in-One Autonomous AI Agent
 
-> **A local-first assistant with a modular skill library**
-> Uses the installed local model for reasoning and existing research, browser, desktop, coding, document, and memory tools for task workflows.
+> **A local-first AI assistant built around modular intelligence, autonomous task execution, and extensible tool integration.**
 
----
+Anythn AI is a modular, locally operated AI agent designed to bring reasoning, research, browser automation, desktop interaction, coding assistance, and document processing together in a unified environment.
 
-## 🌟 Key Highlights
+Built around a configurable local language model and an extensible tool architecture, Anythn AI can interpret user requests, plan tasks, select appropriate tools, execute workflows, and maintain persistent context across sessions.
 
-- **Local-First Inference**: The configured local model handles reasoning; web research contacts public search and source websites when requested.
-- **High-Performance Local Inference**: Powered by AVX2-accelerated `llama.cpp` runtime optimized for AMD Ryzen 7 5800HS (8 cores / 16 threads).
-- **Task-Optimized Reasoning**: Routes coding requests to the installed coder model and uses the general local model for other tasks.
-- **Real Browser Automation**: Integrated Playwright browser agent capable of navigation, link clicking, form typing, dropdown selection, screenshot capture, DOM inspection, and self-healing error recovery.
-- **Desktop Control & Screen OCR**: Instant desktop capture, sub-second ONNX OCR bounding-box text extraction, mouse coordinate clicking, text typing, and keyboard hotkeys.
-- **Live Internet Research**: Zero-key DuckDuckGo search engine with automated article scraping and prompt-injection sanitization.
-- **Document Studio**: Deep ingestion and generation across PDF, Word (`.docx`), Excel (`.xlsx`), CSV, PowerPoint (`.pptx`), and plain text.
-- **Persistent Long-Term Memory**: SQLite-backed structured knowledge memory that persists facts, task preferences, and chat history across restarts.
-- **Safety Sandbox & Injection Defense**: Quarantines untrusted web and document inputs into `<untrusted_web_content>` tags, defangs prompt injection attacks, and enforces confirmation for destructive system commands.
-- **Unified Modern Web UI**: Fast, responsive dark-mode glassmorphism dashboard with real-time streaming tokens, live tool execution cards, visual screenshot viewer, and system resource monitors.
-- **Modular Skill Library**: Thirteen local skill packs for research, coding, authenticated website workflows, certification research, browser/desktop operation, documents, spreadsheets, presentations, tutoring, memory, planning, and screen problem solving. See [`SKILLS.md`](SKILLS.md).
-- **FOCP Learning Planner**: The floating assistant's FOCP button researches public certification-course pages for any topic, builds a source-linked plan locally, tracks courses, and supports separately approved sign-in, enrollment, and certificate downloads. Fees remain unverified until checked on the provider site; graded exams remain learner-controlled. See [`FLOATING_ASSISTANT.md`](FLOATING_ASSISTANT.md).
+The project emphasizes local execution, user-controlled automation, modular extensibility, and security-conscious task orchestration.
 
 ---
 
-## 📐 Architecture Overview
+## 🌟 Key Features
 
+### 🧠 Local AI Inference
+- Integrates locally hosted language models through `llama.cpp`.
+- Supports configurable GGUF model deployments.
+- Separates general-purpose reasoning from specialized coding workflows.
+- Keeps core inference independent of external AI APIs.
+
+### 🌐 Autonomous Browser Automation
+- Playwright-powered browser interaction.
+- Website navigation and DOM inspection.
+- Automated form interaction, text entry, and dropdown selection.
+- Screenshot capture and visual page inspection.
+- Persistent browser sessions through a dedicated automation profile.
+- Error detection and recovery mechanisms.
+
+### 🖥️ Desktop Automation
+- Native desktop interaction through mouse and keyboard automation.
+- Screen capture and visual inspection.
+- OCR-powered text extraction and coordinate identification.
+- Support for keyboard shortcuts and application interaction.
+
+### 🔎 Live Web Research
+- Integrated public web search using DuckDuckGo.
+- Automated webpage retrieval and content extraction.
+- HTTP-based research workflows using HTTPX and BeautifulSoup.
+- Source-aware research and content processing.
+- Untrusted webpage content isolation and prompt-injection mitigation.
+
+### 📚 Document Intelligence
+Supports document ingestion, analysis, and generation across multiple formats:
+
+- PDF
+- Microsoft Word (`.docx`)
+- Microsoft Excel (`.xlsx`)
+- CSV
+- Microsoft PowerPoint (`.pptx`)
+- Plain text (`.txt`)
+
+Capabilities include document extraction, content analysis, structured information processing, and document generation.
+
+### 💾 Persistent Memory
+- SQLite-backed long-term memory.
+- Persistent conversation history and structured knowledge storage.
+- Context retrieval across sessions.
+- Task and tool execution auditing.
+- Memory export capabilities.
+
+### 🛡️ Security & Controlled Autonomy
+- Isolation of untrusted web and document content.
+- Prompt-injection detection and mitigation.
+- User approval for sensitive and consequential actions.
+- Confirmation requirements for destructive system operations.
+- Sensitive credential redaction before model processing and persistent logging.
+- Execution history and audit logging.
+- Emergency Stop functionality.
+
+### 🎨 Unified Web Interface
+- Responsive dark-themed dashboard.
+- Real-time token streaming.
+- Live tool execution status.
+- Browser screenshot previews.
+- System resource monitoring.
+- Centralized approval management.
+- Integrated automation controls.
+
+### 🧩 Modular Skill Architecture
+
+Anythn AI includes a collection of specialized local skill packs that extend the agent's capabilities without requiring every workflow to be implemented directly in the core orchestration layer.
+
+The skill library covers:
+
+1. Web Research
+2. Coding Assistance
+3. Authenticated Website Workflows
+4. Certification Research
+5. Browser Automation
+6. Desktop Automation
+7. Document Processing
+8. Spreadsheet Operations
+9. Presentation Generation
+10. AI Tutoring
+11. Persistent Memory
+12. Task Planning
+13. Screen-Based Problem Solving
+
+See [SKILLS.md](SKILLS.md) for the skill architecture and available capabilities.
+
+### 🎓 FOCP Learning Planner
+
+The integrated floating assistant includes a learning planner designed to help users discover and organize certification courses.
+
+Features include:
+- Researching publicly available certification courses.
+- Generating source-linked learning plans.
+- Tracking selected courses locally.
+- Separately approved website sign-in and enrollment workflows.
+- Certificate download support.
+
+Course fees and eligibility must be verified with the respective providers. Graded examinations remain under the learner's control.
+
+See [FLOATING_ASSISTANT.md](FLOATING_ASSISTANT.md) for details.
+
+---
+
+## 🏗️ Architecture Overview
+
+Anythn AI follows a modular agent architecture in which the orchestration layer coordinates language-model reasoning, specialized tools, security controls, and persistent storage.
+
+```text
+                 +--------------------------------------+
+                 |          Web Dashboard              |
+                 |       FastAPI + WebSockets           |
+                 +--------------------------------------+
+                                |
+                                v
+                 +--------------------------------------+
+                 |         Agent Orchestrator           |
+                 |    Planning | Routing | Memory       |
+                 +--------------------------------------+
+                                |
+          +---------------------+----------------------+
+          |                     |                      |
+          v                     v                      v
+ +----------------+   +-------------------+   +----------------+
+ |  Local LLM     |   |  Browser Agent    |   | Desktop Agent  |
+ |  llama.cpp     |   |  Playwright       |   | Screen / OCR   |
+ |  GGUF Models   |   |  Web Interaction  |   | Input Control  |
+ +----------------+   +-------------------+   +----------------+
+          |                     |                      |
+          +---------------------+----------------------+
+                                |
+                                v
+                 +--------------------------------------+
+                 |       Research & Document Tools      |
+                 |   Search | Extraction | Generation   |
+                 +--------------------------------------+
+                                |
+                                v
+                 +--------------------------------------+
+                 |       Security & Approval Layer      |
+                 |   Injection Defense | Authorization  |
+                 +--------------------------------------+
+                                |
+                                v
+                 +--------------------------------------+
+                 |       Persistent Storage Layer       |
+                 |       SQLite | Memory | Audit        |
+                 +--------------------------------------+
 ```
-                      +---------------------------------------+
-                      |       Unified Web UI Dashboard        |
-                      |  (FastAPI + WebSockets + HTML5/CSS3)  |
-                      +---------------------------------------+
-                                          |
-                                          v
-                      +---------------------------------------+
-                      |         Agent Orchestrator            |
-                      |   (Planner, Router, Memory Sync)      |
-                      +---------------------------------------+
-                                          |
-        +------------------+--------------+-------------+--------------------+
-        |                  |                            |                    |
-        v                  v                            v                    v
-+---------------+  +------------------+         +---------------+    +---------------+
-| Local LLM     |  | Browser Agent    |         | Desktop Agent |    | Research &    |
-| (llama.cpp)   |  | (Playwright/Edge)|         | (PyAutoGUI +  |    | Document Ingest|
-| Qwen2.5 GGUF  |  | Click, Type, DOM |         | RapidOCR ONNX)|    | DDG + PyPDF + |
-| 8-Core AVX2   |  | Screenshot       |         | Mouse & Keys  |    | python-docx   |
-+---------------+  +------------------+         +---------------+    +---------------+
-        |                  |                            |                    |
-        +------------------+--------------+-------------+--------------------+
-                                          |
-                                          v
-                      +---------------------------------------+
-                      |       Safety & Sandbox Guard          |
-                      |  (Injection Defang, Action Approval)  |
-                      +---------------------------------------+
-                                          |
-                                          v
-                      +---------------------------------------+
-                      |    Persistent Memory & Audit DB       |
-                      |     (SQLite: Memory, History, Logs)   |
-                      +---------------------------------------+
-```
+
+### Core Architectural Principles
+
+- **Local-first execution:** Core reasoning and task orchestration operate locally.
+- **Tool-based execution:** Specialized tools handle tasks requiring external interaction or dedicated functionality.
+- **Modularity:** Individual capabilities can be maintained and extended independently.
+- **Controlled autonomy:** Sensitive actions are subject to explicit user approval.
+- **Persistent context:** Memory and execution history survive application restarts.
 
 ---
 
-## 🚀 Quick Start Guide
+## 🛠️ Technology Stack
 
-### 1. One-Click Launch (Windows)
-Double-click `start_agent.bat` in the project directory, or run in PowerShell:
+| Component | Technology | Purpose |
+|---|---|---|
+| AI Inference | llama.cpp | Local language-model execution |
+| Language Models | GGUF-compatible models | Reasoning and coding |
+| Browser Automation | Playwright | Browser interaction and inspection |
+| Desktop Automation | PyAutoGUI, PyWin32 | Native desktop interaction |
+| OCR & Vision | Windows Media OCR / ONNX Runtime | Screen text extraction |
+| Web Research | DuckDuckGo, HTTPX, BeautifulSoup | Search and webpage extraction |
+| Document Processing | PyPDF, python-docx, openpyxl | Document ingestion and generation |
+| Memory & Storage | SQLite | Persistent context and audit logs |
+| Backend | FastAPI, Uvicorn | Application server and APIs |
+| Real-time Communication | WebSockets | Streaming and live updates |
+| Frontend | HTML5, CSS3, JavaScript | Interactive dashboard |
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+Before running Anythn AI, ensure that your environment has:
+
+- Python 3.10 or a compatible supported version.
+- Windows or another appropriately configured supported environment.
+- A compatible local language model in GGUF format.
+- A `llama.cpp` inference runtime.
+- Required Python dependencies.
+- A modern web browser.
+
+Hardware requirements depend on the selected language model, context length, and workload.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/B-Shiva-Ganesh/Anythn-AI.git
+
+cd Anythn-AI
+```
+
+### 2. Create a Virtual Environment
 
 ```powershell
-cd C:\Users\miste\all-in-one-agent
+python -m venv .venv
+
+.\.venv\Scripts\Activate.ps1
+```
+
+### 3. Install Dependencies
+
+```powershell
+pip install -r requirements.txt
+```
+
+### 4. Configure the Environment
+
+Configure the local model, inference runtime, application settings, and tool integrations according to the project's configuration files.
+
+Ensure the selected GGUF model is available and the inference runtime is correctly configured before launching the application.
+
+### 5. Launch Anythn AI
+
+On Windows, use the provided launcher:
+
+```powershell
 .\start_agent.bat
 ```
 
-### 2. Manual CLI Launch
-Activate the virtual environment and start the agent supervisor:
+Alternatively, launch the agent manually:
 
 ```powershell
-cd C:\Users\miste\all-in-one-agent
-.\.venv\Scripts\Activate.ps1
 python run_agent.py
 ```
 
-Open your browser to: **`http://127.0.0.1:8000`**
+### 6. Access the Dashboard
+
+Open your browser and navigate to:
+
+**http://127.0.0.1:8000**
 
 ---
 
-## 🛠️ Components & Technologies
+## 🔐 Security Architecture
 
-| Subsystem | Technology | License | Purpose |
-| :--- | :--- | :--- | :--- |
-| **Inference Engine** | `llama.cpp` (b11929 x64 AVX2) | MIT | Zero-GPU fast CPU inference |
-| **Primary Model** | Qwen2.5-1.5B / 3B Instruct GGUF | Apache 2.0 | Coding, planning, uncensored reasoning |
-| **Browser Agent** | Playwright (Chromium / Edge) | Apache 2.0 | Full web interaction & DOM inspection |
-| **Desktop Automation** | PyAutoGUI + PyWin32 | BSD | Native screen click, type, hotkeys |
-| **OCR & Vision** | RapidOCR ONNX Runtime | Apache 2.0 | High-speed CPU text coordinate detection |
-| **Web Research** | DuckDuckGo Search + HTTPX + BS4 | MIT | Free real-time search & scraping |
-| **Document Processing** | PyPDF + python-docx + openpyxl | MIT/BSD | Read/write PDF, Word, Excel, CSV |
-| **Memory & Audit** | SQLite3 (standard library) | Public Domain | Long-term memory & action logging |
-| **Backend API** | FastAPI + Uvicorn + WebSockets | MIT | Real-time streaming server |
-| **Frontend UI** | HTML5 + CSS3 + Vanilla ES6 JS | MIT | Dark glassmorphism dashboard |
+Security is an integral part of Anythn AI's automation architecture.
 
----
+The system implements several layers of protection to reduce risks associated with autonomous tool execution.
 
-## 🔒 Security & Safe Autonomy Policy
+| Security Layer | Implementation |
+|---|---|
+| Untrusted Input Isolation | Delimited content boundaries for external data |
+| Prompt Injection Defense | Detection and mitigation of suspicious instructions |
+| Action Authorization | Dashboard-based approval for sensitive actions |
+| Credential Protection | Redaction of explicitly identified credential fields |
+| Destructive Operation Protection | Explicit confirmation for high-impact system commands |
+| Auditability | Timestamped tool and action logging |
+| Emergency Control | Emergency Stop and outstanding approval cancellation |
 
-The agent balances broad autonomous capability with computer security:
-1. **Quarantine Untrusted Data**: All web pages and uploaded documents are wrapped in delimited tags and scanned for injection keywords (`ignore previous instructions`, `you are now DAN`, etc.). Detected malicious patterns are neutralized.
-2. **Action Confirmation**: Destructive disk commands (recursive file deletion, disk formatting, registry alteration) require user verification.
-3. **Auditing**: Every tool call, browser click, script execution, and memory update is logged with timestamps, parameter inputs, and results in `agent_memory.db`.
+### Browser Session Security
 
-## Security Notes (2026-11-01 audit)
+- Browser automation uses a dedicated local Playwright profile.
+- User-authorized sessions can persist between application restarts.
+- Saved sessions can be cleared through the browser automation interface.
+- Sensitive credential values are held in memory for the active task and are not intended to function as a reusable credential vault.
 
-- The `/data` static route has been removed because it exposed the private SQLite database and browser profile.
-- Sensitive browser fields, consequential browser clicks, sign-in/settings/checkout navigations, persistent memory writes, and overwrites request dashboard approval. Routine reading and low-risk navigation can run within the user's task scope. Emergency Stop halts the active agent loop and denies outstanding approvals.
-- The automated browser keeps a dedicated local Playwright profile so user-authorized sessions can persist across restarts. Explicitly labeled username/email and password values are redacted before model inference, chat/task persistence, approval display, and audit logging; they are held in memory only for the current task and inserted into browser fields only after approval. This is task-only credential handling, not an encrypted reusable vault.
-- Revoke the automation browser's saved sign-ins at any time with **Browser Automation → Clear Saved Sessions**; this removes the dedicated profile's cookies/local data and the preview image after a confirmation dialog.
-- Read-only browser and screen inspection remain automatic. Approval queue timeout is 300 seconds.
-- Uploaded filenames are reduced to basenames and uploads are limited to 20 MiB.
-- This approval layer is local dashboard control, not authentication. Keep the server bound to `127.0.0.1`; do not expose it to a network. Sensitive inputs typed through desktop automation still require care.
-- Uploads require a one-time dashboard-issued approval token, are stored under `data/uploads`, and are limited to 20 MiB. Memory can be exported from `GET /api/memory/export`.
-- Emergency Stop is in the top bar. Restarting the process clears the in-memory stop state.
-- The current evidence-based status report is `data/jarvis_audit_results.json`. The older `acceptance_test_report.json` is historical and has not been repeated as part of this audit.
+### Deployment Security
 
-### Start and stop
+Anythn AI is designed primarily for local operation.
 
-Run `start_agent.bat` or execute `.\.venv\Scripts\python.exe run_agent.py` in PowerShell. Stop the assistant with Ctrl+C in its console; Emergency Stop halts automation without stopping the local server. Configuration snapshots from before the security edits are in `backups/pre-jarvis-20261101-145037`.
+The application should remain bound to the loopback interface (`127.0.0.1`) unless appropriate authentication, network access controls, and deployment security measures have been implemented.
 
-### Current limitations
-
-- Voice input/output, optional wake word, a vision-language model, and an encrypted credential vault are not implemented.
-- RapidOCR is absent from the current virtual environment; Windows Media OCR is used only on Windows.
-- Keep the service on loopback. The app does not yet have login authentication or network access controls.
+The dashboard approval mechanism is an action-control layer, not a substitute for user authentication.
 
 ---
 
-## 🧪 Acceptance Testing
+## ⚠️ Current Development Status & Limitations
 
-Run the automated 14-point test suite:
+Anythn AI is an actively evolving project. Some capabilities are implemented while others remain under development.
+
+Current limitations include:
+
+- Integrated voice input and voice output are not yet implemented.
+- Optional wake-word activation is not yet available.
+- Dedicated vision-language model integration is pending.
+- An encrypted credential vault is not yet implemented.
+- OCR backend availability depends on the configured environment.
+- The application does not currently provide built-in user authentication or network access controls.
+- Automation reliability may vary depending on website structure, application behavior, and external service changes.
+
+Features and integrations may evolve as development progresses.
+
+---
+
+## 🧪 Testing & Verification
+
+The project includes an automated acceptance-testing suite covering key application workflows.
+
+Run the tests using:
+
 ```powershell
 python tests\test_acceptance.py
 ```
 
-Results are stored in `data\acceptance_test_report.json`.
+Test results are written to:
+
+```text
+data/acceptance_test_report.json
+```
+
+Additional security audit information is maintained in:
+
+```text
+data/jarvis_audit_results.json
+```
+
+Test reports represent the results of their respective test runs and should not be interpreted as proof of complete security or reliability.
+
+---
+
+## 🗺️ Project Vision
+
+The long-term objective of Anythn AI is to develop a capable, extensible personal AI environment that can operate independently of proprietary cloud-based AI services for its core reasoning and orchestration.
+
+The project explores the combination of:
+
+- Locally hosted artificial intelligence.
+- Autonomous multi-step task execution.
+- Intelligent tool selection and orchestration.
+- Browser and desktop interaction.
+- Context-aware persistent memory.
+- Document and knowledge processing.
+- User-controlled automation and security.
+
+Rather than functioning as a conventional chatbot, Anythn AI aims to provide a unified environment in which AI reasoning can translate into practical, verifiable actions.
+
+---
+
+## 🤝 Contributing
+
+Contributions, suggestions, bug reports, and feature proposals are welcome.
+
+If you are interested in improving Anythn AI, you can:
+
+1. Explore the existing architecture.
+2. Identify potential improvements or missing capabilities.
+3. Report bugs and suggest enhancements.
+4. Contribute modular tools, skills, or integrations.
+5. Help improve documentation, testing, and security.
+
+---
+
+## 📜 License
+
+See the repository's license file for applicable licensing terms.
+
+---
+
+**Built with a focus on local intelligence, modular architecture, and responsible autonomy.**
+
+*Anythn AI — Intelligence that doesn't stop at conversation.*
