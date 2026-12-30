@@ -98,21 +98,6 @@ The skill library covers:
 
 See [SKILLS.md](SKILLS.md) for the skill architecture and available capabilities.
 
-### 🎓 FOCP Learning Planner
-
-The integrated floating assistant includes a learning planner designed to help users discover and organize certification courses.
-
-Features include:
-- Researching publicly available certification courses.
-- Generating source-linked learning plans.
-- Tracking selected courses locally.
-- Separately approved website sign-in and enrollment workflows.
-- Certificate download support.
-
-Course fees and eligibility must be verified with the respective providers. Graded examinations remain under the learner's control.
-
-See [FLOATING_ASSISTANT.md](FLOATING_ASSISTANT.md) for details.
-
 ---
 
 ## 🏗️ Architecture Overview
